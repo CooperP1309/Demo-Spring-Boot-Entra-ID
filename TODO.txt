@@ -1,0 +1,3 @@
+README:
+- Inc how to get all of this tenancy data
+- Inc how to run the setup scripts

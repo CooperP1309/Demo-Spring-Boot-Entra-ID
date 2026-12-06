@@ -1,3 +1,14 @@
 spring:
   application:
     name: demo
+  security:
+    oauth2:
+      client:
+        registration:
+          entra:
+            client-id: 6e199560-5280-4f76-a5f9-e42fa8f30cf7
+            client-secret: ${ENTRA_CLIENT_SECRET}
+            scope: openid, profile
+        provider:
+          entra:
+            issuer-uri: https://login.microsoftonline.com/e00be3a0-a68a-4c70-8376-f90c7e28a2f1/v2.0

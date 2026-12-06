@@ -1,6 +1,6 @@
 package com.example.demo.security.configs;
 
-/* === Spring === */ 
+/* ===== Spring ===== */ 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.web.SecurityFilterChain;
@@ -10,8 +10,6 @@ import org.springframework.security.config.Customizer;
 @Configuration 
 public class SecurityConifguration
 {
-
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception
     {

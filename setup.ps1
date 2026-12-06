@@ -9,9 +9,20 @@ function Read-Required([string]$Label) {
     return $value
 }
 
+function Read-Secret([string]$Label) {
+    do {
+        $secure = Read-Host $Label -AsSecureString
+        $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { $value = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr).Trim() }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+    } while (-not $value)
+    return $value
+}
+
 Write-Host 'Entra ID setup'
 Write-Host '--------------'
 $ClientId = Read-Required 'Application (client) ID'
+$ClientSecret = Read-Secret 'Client secret value (input hidden)'
 $Issuer   = Read-Required 'Issuer URI (or just the Directory/tenant ID)'
 
 # A bare tenant GUID is expanded to the v2.0 issuer URI.
@@ -19,10 +30,8 @@ if ($Issuer -match '^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$') {
     $Issuer = "https://login.microsoftonline.com/$Issuer/v2.0"
 }
 
-if (Test-Path $Config) {
-    Copy-Item $Config "$Config.bak" -Force
-    Write-Host "Backed up existing config to $Config.bak"
-}
+# Single-quote the secret for YAML (escape ' as '').
+$ClientSecretYaml = "'" + $ClientSecret.Replace("'", "''") + "'"
 
 $yaml = @"
 spring:
@@ -34,7 +43,7 @@ spring:
         registration:
           entra:
             client-id: $ClientId
-            client-secret: `${ENTRA_CLIENT_SECRET}
+            client-secret: $ClientSecretYaml
             scope: openid, profile
         provider:
           entra:
@@ -48,7 +57,5 @@ $fullPath = Join-Path $PSScriptRoot $Config
 Write-Host ''
 Write-Host "Wrote $Config"
 Write-Host "  client-id:  $ClientId"
+Write-Host '  client-secret: (hidden)'
 Write-Host "  issuer-uri: $Issuer"
-Write-Host ''
-Write-Host 'Set the client secret before running the app:'
-Write-Host "  `$env:ENTRA_CLIENT_SECRET = '<your-secret>'"

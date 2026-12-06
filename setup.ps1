@@ -3,9 +3,14 @@ $ErrorActionPreference = 'Stop'
 
 Set-Location $PSScriptRoot
 $Config = 'src/main/resources/application.yaml'
+$GuidRe = '^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$'
 
-function Read-Required([string]$Label) {
-    do { $value = (Read-Host $Label).Trim() } while (-not $value)
+function Read-Required([string]$Label, [string]$Default = '') {
+    do {
+        $prompt = if ($Default) { "$Label [$Default]" } else { $Label }
+        $value = (Read-Host $prompt).Trim()
+        if (-not $value) { $value = $Default }
+    } while (-not $value)
     return $value
 }
 
@@ -21,14 +26,18 @@ function Read-Secret([string]$Label) {
 
 Write-Host 'Entra ID setup'
 Write-Host '--------------'
-$ClientId = Read-Required 'Application (client) ID'
+$ClientId     = Read-Required 'Application (client) ID'
 $ClientSecret = Read-Secret 'Client secret value (input hidden)'
-$Issuer   = Read-Required 'Issuer URI (or just the Directory/tenant ID)'
 
-# A bare tenant GUID is expanded to the v2.0 issuer URI.
-if ($Issuer -match '^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$') {
-    $Issuer = "https://login.microsoftonline.com/$Issuer/v2.0"
-}
+do {
+    $TenantId = Read-Required 'Directory (tenant) ID'
+    $valid = $TenantId -match $GuidRe
+    if (-not $valid) { Write-Host 'Tenant ID must be a GUID.' }
+} while (-not $valid)
+
+$Issuer           = Read-Required 'Issuer URI' "https://login.microsoftonline.com/$TenantId/v2.0"
+$AuthorizationUri = "https://$TenantId.ciamlogin.com/$TenantId/oauth2/v2.0/authorize"
+$TokenUri         = "https://$TenantId.ciamlogin.com/$TenantId/oauth2/v2.0/token"
 
 # Single-quote the secret for YAML (escape ' as '').
 $ClientSecretYaml = "'" + $ClientSecret.Replace("'", "''") + "'"
@@ -48,6 +57,8 @@ spring:
         provider:
           entra:
             issuer-uri: $Issuer
+            authorization-uri: $AuthorizationUri
+            token-uri: $TokenUri
 "@
 
 # Write UTF-8 without BOM and LF line endings so Spring and git are both happy.
@@ -56,6 +67,8 @@ $fullPath = Join-Path $PSScriptRoot $Config
 
 Write-Host ''
 Write-Host "Wrote $Config"
-Write-Host "  client-id:  $ClientId"
-Write-Host '  client-secret: (hidden)'
-Write-Host "  issuer-uri: $Issuer"
+Write-Host "  client-id:         $ClientId"
+Write-Host '  client-secret:     (hidden)'
+Write-Host "  issuer-uri:        $Issuer"
+Write-Host "  authorization-uri: $AuthorizationUri"
+Write-Host "  token-uri:         $TokenUri"

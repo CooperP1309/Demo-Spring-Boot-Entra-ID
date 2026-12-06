@@ -1,3 +1,4 @@
 README:
 - Inc how to get all of this tenancy data
 - Inc how to run the setup scripts
+- Inc testing E.g. "+testuser1@gmail.com" (Gmail ignores anything after a plus)

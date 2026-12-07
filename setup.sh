@@ -35,9 +35,7 @@ until [[ "$TENANT_ID" =~ $GUID_RE ]]; do
     TENANT_ID="$(prompt "Directory (tenant) ID")"
 done
 
-ISSUER="$(prompt "Issuer URI" "" "https://login.microsoftonline.com/$TENANT_ID/v2.0")"
-AUTHORIZATION_URI="https://$TENANT_ID.ciamlogin.com/$TENANT_ID/oauth2/v2.0/authorize"
-TOKEN_URI="https://$TENANT_ID.ciamlogin.com/$TENANT_ID/oauth2/v2.0/token"
+ISSUER="https://$TENANT_ID.ciamlogin.com/$TENANT_ID/v2.0"
 
 # Single-quote the secret for YAML (escape ' as '').
 q="'"
@@ -58,8 +56,6 @@ spring:
         provider:
           entra:
             issuer-uri: $ISSUER
-            authorization-uri: $AUTHORIZATION_URI
-            token-uri: $TOKEN_URI
 EOF
 
 echo
@@ -67,5 +63,3 @@ echo "Wrote $CONFIG"
 echo "  client-id:         $CLIENT_ID"
 echo "  client-secret:     (hidden)"
 echo "  issuer-uri:        $ISSUER"
-echo "  authorization-uri: $AUTHORIZATION_URI"
-echo "  token-uri:         $TOKEN_URI"

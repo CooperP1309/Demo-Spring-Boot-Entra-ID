@@ -35,9 +35,7 @@ do {
     if (-not $valid) { Write-Host 'Tenant ID must be a GUID.' }
 } while (-not $valid)
 
-$Issuer           = Read-Required 'Issuer URI' "https://login.microsoftonline.com/$TenantId/v2.0"
-$AuthorizationUri = "https://$TenantId.ciamlogin.com/$TenantId/oauth2/v2.0/authorize"
-$TokenUri         = "https://$TenantId.ciamlogin.com/$TenantId/oauth2/v2.0/token"
+$Issuer = "https://$TenantId.ciamlogin.com/$TenantId/v2.0"
 
 # Single-quote the secret for YAML (escape ' as '').
 $ClientSecretYaml = "'" + $ClientSecret.Replace("'", "''") + "'"
@@ -57,8 +55,6 @@ spring:
         provider:
           entra:
             issuer-uri: $Issuer
-            authorization-uri: $AuthorizationUri
-            token-uri: $TokenUri
 "@
 
 # Write UTF-8 without BOM and LF line endings so Spring and git are both happy.
@@ -70,5 +66,3 @@ Write-Host "Wrote $Config"
 Write-Host "  client-id:         $ClientId"
 Write-Host '  client-secret:     (hidden)'
 Write-Host "  issuer-uri:        $Issuer"
-Write-Host "  authorization-uri: $AuthorizationUri"
-Write-Host "  token-uri:         $TokenUri"

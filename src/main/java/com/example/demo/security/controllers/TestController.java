@@ -1,23 +1,26 @@
 package com.example.demo.security.controllers;
 
+/* ===== Spring ===== */
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-/* ===== Spring ===== */
-import org.springframework.web.bind.annotation.RestController;   
 
-@RestController
-public class TestController 
+@Controller
+public class TestController
 {
-    @GetMapping("/public")
-    public String showPublic()
+    @GetMapping("/")
+    public String showLandingPage()
     {
-        return "Welcome to the public page.";
+        return "index";
     }
 
     @GetMapping("/private")
-    public String showPrivate(@AuthenticationPrincipal OidcUser user)
-    {   
-        return "Hello " + user.getFullName() + ". Fetching data with your OID:" + user.getSubject();
+    public String showPrivate(@AuthenticationPrincipal OidcUser user, Model model)
+    {
+        model.addAttribute("name", user.getFullName());
+        model.addAttribute("oid", user.getSubject());
+        return "private";
     }
 }

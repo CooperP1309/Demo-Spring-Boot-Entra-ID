@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Private</title>
+</head>
+<body>
+    <h1 th:text="'Hello ' + ${name} + '.'">Hello.</h1>
+    <p>Your OID is: <span th:text="${oid}"></span></p>
+    <a th:href="@{/}"><button>Home</button></a>
+</body>
+</html>

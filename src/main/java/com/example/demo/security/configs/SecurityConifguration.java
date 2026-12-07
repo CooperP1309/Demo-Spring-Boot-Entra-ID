@@ -16,7 +16,7 @@ public class SecurityConifguration
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/public", "/error").permitAll()
+                .requestMatchers("/", "/public", "/error").permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2Login(Customizer.withDefaults());
